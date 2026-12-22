@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Street Velocity</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="css/style.css?v=18.4" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- WebGL Canvas Container -->
+  <div id="game-container"></div>
+
+  <!-- Screen Effects -->
+  <div id="screen-vignette"></div>
+  <div id="damage-flash"></div>
+  <div id="siren-flash"></div>
+
+  <!-- Loading Overlay (AAA Street Velocity Edition) -->
+  <div id="loading-screen" class="overlay active">
+    <div class="loading-backdrop" aria-hidden="true">
+      <div class="loading-speed-lines"></div>
+      <div class="loading-glow loading-glow-a"></div>
+      <div class="loading-glow loading-glow-b"></div>
+    </div>
+    <div class="loading-stage">
+      <div class="loading-emblem" aria-hidden="true">
+        <svg viewBox="0 0 88 88" width="76" height="76" fill="none">
+          <defs>
+            <linearGradient id="svGrad" x1="10" y1="10" x2="78" y2="78" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#19d48b"/>
+              <stop offset="55%" stop-color="#38bdf8"/>
+              <stop offset="100%" stop-color="#fbbf24"/>
+            </linearGradient>
+          </defs>
+          <polygon points="44,6 78,25 78,63 44,82 10,63 10,25" stroke="url(#svGrad)" stroke-width="2.6" fill="rgba(10,24,20,0.68)"/>
+          <path d="M24 58 L39 26 L47 26 L36 50 L54 50 L62 34 L68 34 L54 62 L28 62 Z" fill="url(#svGrad)"/>
+          <path d="M24 58 L33 58 L41 42 L32 42 Z" fill="#ffffff" fill-opacity="0.22"/>
+        </svg>
+      </div>
+      <div class="loading-kicker">DHAKA EDITION • OPEN WORLD</div>
+      <h1 class="loading-wordmark">STREET <span>VELOCITY</span></h1>
+      <div class="loading-bar-wrap">
+        <div class="loading-bar-track">
+          <div class="loading-bar-fill" id="loading-bar"></div>
+        </div>
+        <div class="loading-meta">
+          <span class="loading-status" id="loading-status">Initializing engine...</span>
+          <span class="loading-pct" id="loading-pct">12%</span>
+        </div>
+      </div>
+    </div>
+    <div class="loading-footer">
+      <span class="loading-tip" id="loading-tip">Press F to enter or exit any vehicle • Press M for GPS Map &amp; Fast Travel</span>
+    </div>
+  </div>
+
+  <!-- Main Menu (Ultra-Clean Minimalist AAA — Zero Cluttered Badges) -->
+  <div id="main-menu" class="overlay">
+    <div class="menu-shell">
+      <div class="menu-hero">
+        <div class="menu-top-meta">
+          <div class="lang-switch" role="group" aria-label="Language">
+            <button type="button" class="lang-btn active" data-lang-pick="en">EN</button>
+            <button type="button" class="lang-btn" data-lang-pick="bn">বাংলা</button>
+          </div>
+        </div>
+        <h1 class="game-title">STREET <span>VELOCITY</span></h1>
+        <p class="game-subtitle" data-i18n="subtitle">Dhaka City — Hatirjheel • Uttara • Sangsad</p>
+        <p class="menu-tagline" data-i18n="tagline">Open-world Greater Dhaka driving with realistic buses, high-speed avenues, flyable planes &amp; helicopters, and 19 story missions.</p>
+        <div class="menu-wallet">
+          <span class="wallet-label" data-i18n="balanceLabel">BALANCE</span>
+          <span class="wallet-value" id="menu-money">৳ 5,000</span>
+          <span class="wallet-divider">|</span>
+          <span class="wallet-label" data-i18n="missionsLabel">MISSIONS</span>
+          <span class="wallet-value" id="menu-missions">0/19</span>
+        </div>
+      </div>
+
+      <div class="menu-actions">
+        <button class="btn btn-primary btn-lg" id="btn-play">
+          <span class="btn-svg">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          </span>
+          <span>
+            <strong data-i18n="playTitle">DRIVE NOW</strong>
+            <small data-i18n="playSub">Open World Free Roam</small>
+          </span>
+        </button>
+
+        <button class="btn btn-secondary" id="btn-modes">
+          <span class="btn-svg">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+          </span>
+          <span>
+            <strong data-i18n="modesTitle">MODES &amp; MISSIONS</strong>
+            <small data-i18n="modesSub">19 Story Missions &amp; Street Race</small>
+          </span>
+        </button>
+
+        <button class="btn btn-secondary" id="btn-garage">
+          <span class="btn-svg">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17H3a1 1 0 0 1-1-1v-4l2.4-5A2 2 0 0 1 6.2 6h11.6a2 2 0 0 1 1.8 1l2.4 5v4a1 1 0 0 1-1 1h-2"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="17.5" r="2.5"/></svg>
+          </span>
+          <span>
+            <strong data-i18n="garageTitle">GARAGE</strong>
+            <small data-i18n="garageSub">17 Unlocked Rides, Hypercars &amp; Jets</small>
+          </span>
+        </button>
+
+        <div class="menu-mini-row">
+          <button class="btn btn-ghost" id="btn-howto">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <span data-i18n="howtoBtn">How to Play</span>
+          </button>
+          <button class="btn btn-ghost" id="btn-settings">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span data-i18n="settingsBtn">Settings</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Garage Showroom Overlay -->
+  <div id="garage-menu" class="overlay side-panel-overlay">
+    <div class="garage-layout">
+      <div class="garage-top-bar">
+        <button class="btn btn-ghost btn-sm" id="btn-garage-back">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+          <span data-i18n="backBtn">Back</span>
+        </button>
+        <div class="garage-title-block">
+          <h2 data-i18n="garageHead">GARAGE SHOWROOM</h2>
+          <span data-i18n="garageSubHead">Select vehicle &amp; customize metallic paint</span>
+        </div>
+        <div class="wallet-pill" id="garage-money">৳ 5,000</div>
+      </div>
+
+      <div class="garage-panel">
+        <div class="vehicle-list" id="vehicle-list"></div>
+
+        <div class="garage-details" id="garage-details">
+          <div class="veh-head">
+            <div>
+              <h3 id="garage-veh-name">Private Car</h3>
+              <p id="garage-veh-bn">প্রাইভেট কার</p>
+            </div>
+            <span class="veh-tag" id="garage-veh-status">READY</span>
+          </div>
+          <p class="veh-desc" id="garage-veh-desc">Balanced city sedan for Dhaka avenues.</p>
+          <div class="stat-grid">
+            <div class="stat-row">
+              <span data-i18n="statSpeed">Top Speed</span>
+              <div class="stat-bar"><div id="stat-speed"></div></div>
+            </div>
+            <div class="stat-row">
+              <span data-i18n="statHandling">Handling</span>
+              <div class="stat-bar"><div id="stat-handling"></div></div>
+            </div>
+            <div class="stat-row">
+              <span data-i18n="statDurability">Durability</span>
+              <div class="stat-bar"><div id="stat-durability"></div></div>
+            </div>
+            <div class="stat-row">
+              <span data-i18n="statFuel">Fuel Range</span>
+              <div class="stat-bar"><div id="stat-fuel"></div></div>
+            </div>
+          </div>
+
+          <div class="color-picker-section">
+            <span class="section-label" data-i18n="paintLabel">PAINT FINISH</span>
+            <div class="color-swatches" id="color-swatches"></div>
+          </div>
+
+          <div class="garage-cta">
+            <button class="btn btn-primary btn-block" id="btn-garage-action">SELECT &amp; DRIVE</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modes & Missions Overlay -->
+  <div id="modes-menu" class="overlay">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <div>
+          <h2 data-i18n="modesHead">MODES &amp; MISSIONS</h2>
+          <p data-i18n="modesSubHead">Free Roam, 19 Unlocked Missions, or Street Race</p>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="btn-modes-back">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          <span data-i18n="closeBtn">Close</span>
+        </button>
+      </div>
+      <div class="mode-tabs">
+        <button class="tab-btn active" data-mode-tab="modes" data-i18n="tabModes">Game Modes</button>
+        <button class="tab-btn" data-mode-tab="missions" data-i18n="tabMissions">All 19 Missions</button>
+      </div>
+      <div id="tab-modes" class="tab-content active">
+        <div class="mode-cards">
+          <div class="mode-card" id="card-freeroam">
+            <div class="mode-svg-badge">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#19d48b" stroke-width="2" stroke-linecap="round"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/><path d="M9 9v.01M9 12v.01M9 15v.01M9 18v.01"/></svg>
+            </div>
+            <h3 data-i18n="cardFreeTitle">Free Roam</h3>
+            <p class="mode-bn" data-i18n="cardFreeSub">Explore Greater Dhaka</p>
+            <p data-i18n="cardFreeDesc">Cruise Hatirjheel, Uttara, Gulshan, Old Dhaka, filling stations, and flyovers at your own pace.</p>
+            <button class="btn btn-primary btn-block" data-i18n="cardFreeBtn">Start Free Roam</button>
+          </div>
+          <div class="mode-card" id="card-race">
+            <div class="mode-svg-badge accent">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+            </div>
+            <h3 data-i18n="cardRaceTitle">Dhaka Street Race</h3>
+            <p class="mode-bn" data-i18n="cardRaceSub">Hatirjheel Checkpoint Circuit</p>
+            <p data-i18n="cardRaceDesc">Race 3 AI rivals across Dhaka avenues and bridges to win ৳ 3,000 prize money.</p>
+            <button class="btn btn-accent btn-block" data-i18n="cardRaceBtn">Start Street Race</button>
+          </div>
+          <div class="mode-card" id="card-mission-quick">
+            <div class="mode-svg-badge info">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+            </div>
+            <h3 data-i18n="cardMissionTitle">Next Mission</h3>
+            <p class="mode-bn" data-i18n="cardMissionSub">Story Career Mode</p>
+            <p data-i18n="cardMissionDesc">Jump straight into your next uncompleted Dhaka mission with guiding arrow &amp; checkpoints.</p>
+            <button class="btn btn-secondary btn-block" data-i18n="cardMissionBtn">Play Next Mission</button>
+          </div>
+        </div>
+      </div>
+      <div id="tab-missions" class="tab-content">
+        <div class="mission-grid" id="mission-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- How to Play Overlay -->
+  <div id="howto-menu" class="overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 data-i18n="howtoHead">CONTROLS &amp; GUIDE</h2>
+          <p data-i18n="howtoSubHead">Drive on the LEFT side of the road like Bangladesh</p>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="btn-howto-back">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          <span data-i18n="closeBtn">Close</span>
+        </button>
+      </div>
+      <div class="controls-grid">
+        <div class="ctrl-item"><kbd>W / Up</kbd><span>Accelerate / Jet Thrust</span></div>
+        <div class="ctrl-item"><kbd>S / Down</kbd><span>Brake &amp; Reverse</span></div>
+        <div class="ctrl-item"><kbd>A D</kbd><span>Steer / Aircraft Roll &amp; Bank</span></div>
+        <div class="ctrl-item"><kbd>Space</kbd><span>Drift / Jump / Climb up to 1600m</span></div>
+        <div class="ctrl-item"><kbd>Q / Ctrl</kbd><span>Aircraft Descend &amp; Land</span></div>
+        <div class="ctrl-item"><kbd>Shift / N</kbd><span>Sprint on Foot / Nitro &amp; Afterburner</span></div>
+        <div class="ctrl-item"><kbd>Alt / Z</kbd><span>Executive Walk on Foot</span></div>
+        <div class="ctrl-item"><kbd>F</kbd><span>Enter / Exit / Swap Any Vehicle</span></div>
+        <div class="ctrl-item"><kbd>C / V</kbd><span>Cockpit / Chase / Pro Drone View</span></div>
+        <div class="ctrl-item"><kbd>E</kbd><span>Refuel (30 Pumps) / Repair / Rescue</span></div>
+        <div class="ctrl-item"><kbd>1 / 2 / 3 / B</kbd><span>Pistol / Rifle / Holster / Cycle (on foot)</span></div>
+        <div class="ctrl-item"><kbd>Click / J</kbd><span>Fire weapon (R = reload)</span></div>
+        <div class="ctrl-item"><kbd>L / K / H</kbd><span>Lights / Radio / Horn</span></div>
+        <div class="ctrl-item"><kbd>T / Y / M / G</kbd><span>Time / Weather / Map / Garage</span></div>
+      </div>
+      <div class="tips-box">
+        <p class="tip-row">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#19d48b" stroke-width="2"><path d="M3 22V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v17"/><path d="M15 10h2a2 2 0 0 1 2 2v5a2 2 0 0 0 2 2V9l-3-3"/><rect x="6" y="6" width="6" height="5"/></svg>
+          <span><strong>Filling Stations:</strong> Pull into any Padma, Jamuna, or Meghna pump bay and press <kbd>E</kbd> to refill Octane/CNG.</span>
+        </p>
+        <p class="tip-row">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#38bdf8" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          <span><strong>Driver Cabin View:</strong> Press <kbd>C</kbd> to drive from inside the Bus, Car, SUV, CNG, or Bike with a live steering wheel.</span>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Overlay -->
+  <div id="settings-menu" class="overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 data-i18n="settingsHead">SETTINGS</h2>
+          <p data-i18n="settingsSubHead">Language, graphics, audio &amp; mobile controls</p>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="btn-settings-back">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          <span data-i18n="closeBtn">Close</span>
+        </button>
+      </div>
+      <div class="settings-list">
+        <div class="setting-row">
+          <div>
+            <strong data-i18n="langRowTitle">Language / ভাষা</strong>
+            <small data-i18n="langRowSub">Switch cleanly between English and Bangla UI</small>
+          </div>
+          <select id="setting-lang" class="setting-select">
+            <option value="en">English</option>
+            <option value="bn">বাংলা (Bangla)</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <div>
+            <strong data-i18n="qualTitle">Graphics Quality</strong>
+            <small data-i18n="qualSub">Lower quality improves FPS on older phones</small>
+          </div>
+          <select id="setting-quality" class="setting-select">
+            <option value="low">Low (Mobile 60fps)</option>
+            <option value="medium">Medium (Balanced)</option>
+            <option value="high">High (Shadows &amp; Traffic)</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <div>
+            <strong data-i18n="soundTitle">Audio &amp; Engine SFX</strong>
+            <small data-i18n="soundSub">Engine, horn, rain, collisions &amp; Dhaka FM radio</small>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="setting-sound" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="setting-row">
+          <div>
+            <strong data-i18n="touchTitle">Mobile Touch Controls</strong>
+            <small data-i18n="touchSub">On-screen steering, pedals, nitro &amp; door controls</small>
+          </div>
+          <select id="setting-touch" class="setting-select">
+            <option value="auto">Auto Detect</option>
+            <option value="on">Always On</option>
+            <option value="off">Always Off</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <div>
+            <strong data-i18n="resetTitle">Reset Progress</strong>
+            <small data-i18n="resetSub">Clears wallet, paint choices &amp; mission progress</small>
+          </div>
+          <button class="btn btn-danger btn-sm" id="btn-reset-save" data-i18n="resetBtn">Reset</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gameplay HUD (Ultra-Clean GTA VI Minimal — Zero Badge Clutter, Zero Emojis) -->
+  <div id="hud" class="hidden">
+    <!-- Top Left: Minimal Floating Typographic Telemetry -->
+    <div class="hud-top-left">
+      <div class="hud-balance" id="hud-money">৳ 5,000</div>
+      <div class="hud-meta-line">
+        <span class="svg-slot" id="hud-weather-icon"></span>
+        <span id="hud-clock">09:30</span>
+        <span class="meta-dot">•</span>
+        <span id="hud-district">FARMGATE</span>
+        <span class="meta-dot">•</span>
+        <span id="hud-period">Morning</span>
+      </div>
+      <div class="hud-chip low-fuel-chip hidden" id="hud-low-fuel">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 22V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v17"/><path d="M15 10h2a2 2 0 0 1 2 2v5a2 2 0 0 0 2 2V9l-3-3"/><rect x="6" y="6" width="6" height="5"/></svg>
+        <span id="hud-low-fuel-text">LOW FUEL</span>
+      </div>
+      <div class="wanted-stars hidden" id="hud-wanted" title="Wanted Level">
+        <span class="w-star"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
+        <span class="w-star"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
+        <span class="w-star"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
+        <span class="w-star"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
+        <span class="w-star"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
+      </div>
+    </div>
+
+    <!-- Top Center: Mission Banner & Minimal Subtitle Toast -->
+    <div class="hud-top-center">
+      <div id="hud-mission-box" class="mission-banner hidden">
+        <div class="mission-banner-head">
+          <span class="mission-tag" id="hud-mission-type">MISSION</span>
+          <span class="mission-timer" id="hud-mission-timer"></span>
+        </div>
+        <div class="mission-title" id="hud-mission-title">Passenger Drop</div>
+        <div class="mission-desc" id="hud-mission-desc">Drive to Hatirjheel South Gate</div>
+      </div>
+      <div id="hud-toast" class="toast hidden"></div>
+    </div>
+
+    <!-- Top Right: Clean Minimal 4-Icon Rail + Circular Radar Minimap (NO corner letter stickers!) -->
+    <div class="hud-top-right">
+      <div class="hud-quick-btns">
+        <button class="icon-btn" id="hud-btn-cam" title="Switch Camera / Inside Cabin (C)">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        </button>
+        <button class="icon-btn" id="hud-btn-map" title="Greater Dhaka Map (M)">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/></svg>
+        </button>
+        <button class="icon-btn" id="hud-btn-garage" title="Garage Showroom (G)">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V10z"/><rect x="8" y="13" width="8" height="8"/></svg>
+        </button>
+        <button class="icon-btn" id="hud-btn-pause" title="Pause Menu (P)">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+        </button>
+      </div>
+      <div class="minimap-wrap" id="minimap-wrap" title="Open Map (M)">
+        <canvas id="minimap-canvas" width="180" height="180"></canvas>
+      </div>
+    </div>
+
+    <!-- Contextual Action Prompt (Filling Station / Garage / Enter Vehicle / Roadside Rescue) -->
+    <div id="hud-interact" class="interact-prompt hidden">
+      <span id="hud-interact-text">Refuel</span>
+      <button class="btn btn-primary btn-sm" id="hud-interact-btn">Action</button>
+    </div>
+
+    <!-- Contextual Flight Altitude Controls (ONLY shown when flying Helicopter or Airplane!) -->
+    <div id="flight-controls" class="flight-controls hidden">
+      <button class="flight-btn" id="flight-climb" title="Climb Up (Space)">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><polyline points="18 15 12 9 6 15"/></svg>
+        <span>CLIMB</span>
+      </button>
+      <button class="flight-btn" id="flight-descend" title="Descend / Land (Shift or Q)">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+        <span>LAND</span>
+      </button>
+    </div>
+
+    <!-- Bottom Left: Ultra-Slim Translucent Vehicle Telemetry Bars -->
+    <div class="hud-bottom-left">
+      <div class="bar-card minimal-bars">
+        <div class="bar-row" id="fuel-bar-row">
+          <span class="bar-label">
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#22c55e" stroke-width="2.2"><path d="M3 22V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v17"/><path d="M15 10h2a2 2 0 0 1 2 2v5a2 2 0 0 0 2 2V9l-3-3"/></svg>
+            FUEL
+          </span>
+          <div class="bar-track"><div class="bar-fill fuel-fill" id="hud-fuel-bar"></div></div>
+          <span class="bar-val" id="hud-fuel-val">100%</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label nitro-label">
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#38bdf8" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            NITRO
+          </span>
+          <div class="bar-track"><div class="bar-fill nitro-fill" id="hud-nitro-bar"></div></div>
+          <span class="bar-val" id="hud-nitro-val">100%</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#f59e0b" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            DMG
+          </span>
+          <div class="bar-track"><div class="bar-fill dmg-fill" id="hud-dmg-bar"></div></div>
+          <span class="bar-val" id="hud-dmg-val">0%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Right: Sleek High-Speed Arc Speedometer (0–360 KM/H) -->
+    <div class="hud-bottom-right">
+      <div class="speedo-card speedo-gauge minimal-speedo">
+        <svg class="speedo-svg" viewBox="0 0 120 74">
+          <path d="M 14 64 A 48 48 0 0 1 106 64" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="7.5" stroke-linecap="round"/>
+          <path id="hud-speed-arc" d="M 14 64 A 48 48 0 0 1 106 64" fill="none" stroke="url(#speedGrad)" stroke-width="7.5" stroke-linecap="round" stroke-dasharray="151" stroke-dashoffset="151"/>
+          <defs>
+            <linearGradient id="speedGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#19d48b"/>
+              <stop offset="65%" stop-color="#fbbf24"/>
+              <stop offset="100%" stop-color="#ef4444"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div class="speed-num" id="hud-speed">0</div>
+        <div class="speed-meta">
+          <span class="speed-unit">KM/H</span>
+          <span class="speed-gear" id="hud-gear">N</span>
+        </div>
+        <div class="speed-veh" id="hud-veh-name">Private Car</div>
+      </div>
+    </div>
+
+    <!-- Weapon HUD (only visible on foot with a weapon drawn) -->
+    <div id="crosshair" class="crosshair hidden">
+      <svg viewBox="0 0 40 40" width="40" height="40" fill="none" stroke="#f8fafc" stroke-width="2" stroke-linecap="round"><circle cx="20" cy="20" r="1.6" fill="#f8fafc"/><path d="M20 5v8M20 27v8M5 20h8M27 20h8"/></svg>
+    </div>
+    <div id="hud-weapon" class="weapon-card hidden">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h13l2-2h3v4h-4l-1 2h-4l-1 5H8l1-5H3z"/></svg>
+      <div><strong id="hud-weapon-name">Padma Pistol</strong><span id="hud-ammo">12 / 96</span></div>
+    </div>
+
+    <!-- V18 Clickable On-Foot Weapon & Martial Arts Hotbar (Desktop + Mobile) -->
+    <div id="weapon-hotbar" class="weapon-hotbar hidden" aria-label="Weapon Selector">
+      <button class="wslot active" data-wep="none" title="Fists / Melee (0)"><kbd>0</kbd><span>Fists</span></button>
+      <button class="wslot" data-wep="pistol" title="Padma Pistol (1)"><kbd>1</kbd><span>Pistol</span></button>
+      <button class="wslot" data-wep="rifle" title="Meghna Rifle (2)"><kbd>2</kbd><span>Rifle</span></button>
+      <button class="wslot" data-wep="smg" title="Sundarban SMG (3)"><kbd>3</kbd><span>SMG</span></button>
+      <button class="wslot" data-wep="shotgun" title="Shapla Shotgun (4)"><kbd>4</kbd><span>Shotgun</span></button>
+      <button class="wslot" data-wep="sniper" title="Padma Sniper (5)"><kbd>5</kbd><span>Sniper</span></button>
+      <button class="wslot wslot-act" id="btn-wep-reload" title="Reload (R)"><kbd>R</kbd><span>Reload</span></button>
+    </div>
+
+    <!-- Mobile Multi-Touch Controls (100% Pure SVG, Zero Emojis!) -->
+    <div id="touch-controls" class="touch-controls hidden">
+      <div class="touch-left">
+        <button class="touch-btn touch-steer" id="touch-left" aria-label="Steer Left">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <button class="touch-btn touch-steer" id="touch-right" aria-label="Steer Right">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+      <div class="touch-right">
+        <div class="touch-sub-row">
+          <button class="touch-btn touch-sm" id="touch-fire" aria-label="Fire Weapon">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#f87171" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2" fill="#f87171"/></svg>
+          </button>
+          <button class="touch-btn touch-sm" id="touch-weapon" aria-label="Switch Weapon">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h13l2-2h3v4h-4l-1 2h-4l-1 5H8l1-5H3z"/></svg>
+          </button>
+          <button class="touch-btn touch-sm" id="touch-enter" aria-label="Enter or Exit Vehicle">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+          </button>
+          <button class="touch-btn touch-sm" id="touch-horn" aria-label="Horn">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+          </button>
+          <button class="touch-btn touch-sm" id="touch-cam" aria-label="Switch Camera">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          </button>
+          <button class="touch-btn touch-sm touch-nitro" id="touch-nitro" aria-label="Nitro Boost">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#38bdf8" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          </button>
+          <button class="touch-btn touch-sm" id="touch-drift" aria-label="Handbrake Drift">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fbbf24" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M9 15V9h4a2 2 0 0 1 0 4H9"/></svg>
+          </button>
+        </div>
+        <div class="touch-pedal-row">
+          <button class="touch-btn touch-brake" id="touch-brake" aria-label="Brake">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"/></svg>
+            <span>BRAKE</span>
+          </button>
+          <button class="touch-btn touch-gas" id="touch-gas" aria-label="Accelerate">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="18 15 12 9 6 15"/></svg>
+            <span>GAS</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Big Map Overlay (M) -->
+  <div id="bigmap-overlay" class="overlay">
+    <div class="modal-card modal-map">
+      <div class="modal-header">
+        <div>
+          <h2 data-i18n="mapHead">GREATER DHAKA MAP</h2>
+          <p data-i18n="mapSubHead">19 Zones • 30 Filling Stations • 10 Garages • 12 Helipads • 4 Runways</p>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="btn-map-close">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="bigmap-canvas-wrap">
+        <canvas id="bigmap-canvas" width="700" height="520"></canvas>
+      </div>
+      <div class="map-legend">
+        <span><i class="dot dot-player"></i> You</span>
+        <span><i class="dot dot-mission"></i> Mission / Race</span>
+        <span><i class="dot dot-heli"></i> Helipad (H)</span>
+        <span><i class="dot dot-pump"></i> Filling Station</span>
+        <span><i class="dot dot-garage"></i> Auto Garage</span>
+        <span><i class="dot dot-police"></i> Police</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pause Menu -->
+  <div id="pause-menu" class="overlay">
+    <div class="modal-card modal-sm">
+      <h2 data-i18n="pauseHead">PAUSED</h2>
+      <p class="pause-sub">Street Velocity • Dhaka Edition</p>
+      <div class="pause-actions">
+        <button class="btn btn-primary btn-block" id="btn-resume" data-i18n="resumeBtn">Resume Driving</button>
+        <button class="btn btn-secondary btn-block" id="btn-pause-missions" data-i18n="pauseMissions">Modes &amp; Missions</button>
+        <button class="btn btn-secondary btn-block" id="btn-pause-garage" data-i18n="pauseGarage">Open Garage</button>
+        <button class="btn btn-secondary btn-block" id="btn-pause-respawn" data-i18n="pauseRespawn">Reset to Main Avenue</button>
+        <button class="btn btn-ghost btn-block" id="btn-pause-home" data-i18n="pauseHome">Main Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Result Modal -->
+  <div id="result-modal" class="overlay">
+    <div class="modal-card modal-sm result-card">
+      <div class="result-badge" id="result-badge">MISSION COMPLETE</div>
+      <h2 id="result-title">Great Drive!</h2>
+      <p id="result-desc">Objective completed safely.</p>
+      <div class="result-stats" id="result-stats"></div>
+      <div class="pause-actions">
+        <button class="btn btn-primary btn-block" id="btn-result-primary">Next Mission</button>
+        <button class="btn btn-secondary btn-block" id="btn-result-secondary">Continue Free Roam</button>
+        <button class="btn btn-ghost btn-block" id="btn-result-menu" data-i18n="pauseHome">Main Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    if (location.protocol === 'file:') {
+      const st = document.getElementById('loading-status');
+      if (st) st.textContent = 'Please open via local server: http://127.0.0.1:8081/';
+    }
+  </script>
+  <script type="module" src="js/main.js?v=18.4"></script>
+</body>
+</html>
