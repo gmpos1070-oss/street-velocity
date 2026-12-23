@@ -14,6 +14,10 @@ export class HUDManager {
     this.fuelBar = document.getElementById('hud-fuel-bar');
     this.fuelVal = document.getElementById('hud-fuel-val');
     this.fuelRow = document.getElementById('fuel-bar-row');
+    this.bottomLeft = document.querySelector('.hud-bottom-left');
+    this.bottomRight = document.querySelector('.hud-bottom-right');
+    this.touchGasLabel = document.querySelector('#touch-gas span');
+    this.touchBrakeLabel = document.querySelector('#touch-brake span');
     this.lowFuelChip = document.getElementById('hud-low-fuel');
     this.lowFuelText = document.getElementById('hud-low-fuel-text');
     this.nitroBar = document.getElementById('hud-nitro-bar');
@@ -131,6 +135,17 @@ export class HUDManager {
     if (this.flightControls) {
       this.flightControls.classList.toggle('hidden', !(inVehicle && player.spec.isAircraft));
     }
+
+    // Strict on-foot vs driving separation: hide fuel/vehicle bars completely when walking
+    this.hud.classList.toggle('on-foot', !inVehicle);
+    if (this.bottomLeft) {
+      this.bottomLeft.classList.toggle('hidden', !inVehicle);
+    }
+    if (this.fuelRow) {
+      this.fuelRow.classList.toggle('hidden', !inVehicle || player.spec.physics.fuelDrain <= 0);
+    }
+    if (this.touchGasLabel) this.touchGasLabel.textContent = inVehicle ? (player.spec.isAircraft ? 'THRUST' : 'GAS') : 'FWD';
+    if (this.touchBrakeLabel) this.touchBrakeLabel.textContent = inVehicle ? 'BRAKE' : 'BACK';
 
     if (this.speedArc) {
       const pct = Math.min(1, displayKmh / 840);

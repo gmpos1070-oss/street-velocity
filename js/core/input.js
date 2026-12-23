@@ -14,7 +14,10 @@ export class InputManager {
       climb: false,
       descend: false,
       fire: false,
+      jump: false,
     };
+    // 360° Free Fire-style analog joystick state (on-foot)
+    this.joy = { active: false, id: null, x: 0, y: 0, mag: 0, sprint: false };
     this.callbacks = {};
     this.mouseFire = false;
     this.mouseAim = false;
@@ -113,6 +116,7 @@ export class InputManager {
     mapBtn('flight-climb', 'climb');
     mapBtn('flight-descend', 'descend');
     mapBtn('touch-fire', 'fire');
+    mapBtn('touch-jump', 'jump');
     const weaponBtn = document.getElementById('touch-weapon');
     if (weaponBtn) weaponBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); this._emit('weaponCycle'); });
 
@@ -122,6 +126,63 @@ export class InputManager {
     if (camBtn) camBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); this._emit('camera'); });
     const enterBtn = document.getElementById('touch-enter');
     if (enterBtn) enterBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); this._emit('enterExit'); });
+
+    // 360° Virtual Analog Joystick (pointer-captured, zero lag GPU transform)
+    const pad = document.getElementById('touch-joystick');
+    const knob = document.getElementById('touch-joy-knob');
+    if (pad && knob) {
+      const maxR = 42;
+      const resetJoy = () => {
+        this.joy.active = false;
+        this.joy.id = null;
+        this.joy.x = 0;
+        this.joy.y = 0;
+        this.joy.mag = 0;
+        this.joy.sprint = false;
+        knob.style.transform = 'translate3d(0px, 0px, 0px)';
+        pad.classList.remove('active', 'sprinting');
+      };
+      const updateJoy = (clientX, clientY) => {
+        const rect = pad.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dx = clientX - cx;
+        const dy = clientY - cy;
+        const dist = Math.hypot(dx, dy);
+        const clamped = Math.min(maxR, dist);
+        const angle = Math.atan2(dy, dx);
+        const ox = Math.cos(angle) * clamped;
+        const oy = Math.sin(angle) * clamped;
+        knob.style.transform = `translate3d(${ox.toFixed(1)}px, ${oy.toFixed(1)}px, 0px)`;
+        const mag = clamped / maxR;
+        // Map screen coords -> character controls: forward = -dy, left strafe = -dx
+        this.joy.x = dist > 2 ? (-dx / dist) * mag : 0;
+        this.joy.y = dist > 2 ? (-dy / dist) * mag : 0;
+        this.joy.mag = mag;
+        this.joy.sprint = mag > 0.82;
+        pad.classList.toggle('sprinting', this.joy.sprint);
+      };
+      pad.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        this.joy.active = true;
+        this.joy.id = e.pointerId;
+        try { pad.setPointerCapture(e.pointerId); } catch {}
+        pad.classList.add('active');
+        updateJoy(e.clientX, e.clientY);
+      });
+      pad.addEventListener('pointermove', (e) => {
+        if (!this.joy.active || e.pointerId !== this.joy.id) return;
+        e.preventDefault();
+        updateJoy(e.clientX, e.clientY);
+      });
+      const endJoy = (e) => {
+        if (e.pointerId !== this.joy.id) return;
+        resetJoy();
+      };
+      pad.addEventListener('pointerup', endJoy);
+      pad.addEventListener('pointercancel', endJoy);
+    }
   }
 
   _bindMouseOrbit() {
@@ -164,10 +225,10 @@ export class InputManager {
     const down = this.keys['KeyS'] || this.keys['ArrowDown'] || this.touch.brake;
     const left = this.keys['KeyA'] || this.keys['ArrowLeft'] || this.touch.left;
     const right = this.keys['KeyD'] || this.keys['ArrowRight'] || this.touch.right;
-    const handbrake = this.keys['Space'] || this.touch.drift;
-    const sprint = !!(this.keys['ShiftLeft'] || this.keys['ShiftRight']);
+    const handbrake = this.keys['Space'] || this.touch.drift || this.touch.jump;
+    const sprint = !!(this.keys['ShiftLeft'] || this.keys['ShiftRight'] || this.joy.sprint);
     const walk = !!(this.keys['AltLeft'] || this.keys['AltRight'] || this.keys['KeyZ']);
-    const climb = !!(this.keys['Space'] || this.touch.climb);
+    const climb = !!(this.keys['Space'] || this.touch.climb || this.touch.jump);
     const descend = !!(this.keys['KeyQ'] || this.keys['ControlLeft'] || this.keys['ControlRight'] || this.keys['KeyX'] || this.touch.descend);
     const nitro = !!(this.keys['KeyN'] || sprint || this.touch.nitro);
 
@@ -175,6 +236,9 @@ export class InputManager {
       throttle: up ? 1 : 0,
       brake: down ? 1 : 0,
       steer: (left ? 1 : 0) - (right ? 1 : 0),
+      joyX: this.joy.x,
+      joyY: this.joy.y,
+      joyMag: this.joy.mag,
       handbrake: !!handbrake,
       sprint,
       walk,

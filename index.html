@@ -4,10 +4,20 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Street Velocity</title>
+  <meta name="description" content="Street Velocity — Dhaka Edition. Open-world 3D driving, aviation &amp; action game." />
+  <meta name="theme-color" content="#050c11" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Street Velocity" />
+  <link rel="manifest" href="manifest.json?v=19.1" />
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="assets/icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
-  <link rel="stylesheet" href="css/style.css?v=18.4" />
+  <link rel="stylesheet" href="css/style.css?v=19.1" />
   <script type="importmap">
     {
       "imports": {
@@ -54,8 +64,8 @@
           <div class="loading-bar-fill" id="loading-bar"></div>
         </div>
         <div class="loading-meta">
-          <span class="loading-status" id="loading-status">Initializing engine...</span>
-          <span class="loading-pct" id="loading-pct">12%</span>
+          <span class="loading-status" id="loading-status">Starting engine...</span>
+          <span class="loading-pct" id="loading-pct">0%</span>
         </div>
       </div>
     </div>
@@ -404,6 +414,9 @@
         <button class="icon-btn" id="hud-btn-garage" title="Garage Showroom (G)">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V10z"/><rect x="8" y="13" width="8" height="8"/></svg>
         </button>
+        <button class="icon-btn" id="hud-btn-fullscreen" title="Fullscreen Mode">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+        </button>
         <button class="icon-btn" id="hud-btn-pause" title="Pause Menu (P)">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
         </button>
@@ -504,9 +517,15 @@
       <button class="wslot wslot-act" id="btn-wep-reload" title="Reload (R)"><kbd>R</kbd><span>Reload</span></button>
     </div>
 
-    <!-- Mobile Multi-Touch Controls (100% Pure SVG, Zero Emojis!) -->
+    <!-- Mobile Multi-Touch Controls (Free Fire 360° Joystick on Foot + Pro Pedals in Vehicle, 100% SVG!) -->
     <div id="touch-controls" class="touch-controls hidden">
       <div class="touch-left">
+        <!-- 360° Virtual Analog Joystick (On-Foot ONLY) -->
+        <div class="touch-joystick" id="touch-joystick" aria-label="Move Joystick">
+          <div class="touch-joy-ring"></div>
+          <div class="touch-joy-knob" id="touch-joy-knob"></div>
+        </div>
+        <!-- Vehicle Steering Arrows (Driving ONLY) -->
         <button class="touch-btn touch-steer" id="touch-left" aria-label="Steer Left">
           <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
         </button>
@@ -516,9 +535,6 @@
       </div>
       <div class="touch-right">
         <div class="touch-sub-row">
-          <button class="touch-btn touch-sm" id="touch-fire" aria-label="Fire Weapon">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#f87171" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2" fill="#f87171"/></svg>
-          </button>
           <button class="touch-btn touch-sm" id="touch-weapon" aria-label="Switch Weapon">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h13l2-2h3v4h-4l-1 2h-4l-1 5H8l1-5H3z"/></svg>
           </button>
@@ -536,6 +552,17 @@
           </button>
           <button class="touch-btn touch-sm" id="touch-drift" aria-label="Handbrake Drift">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fbbf24" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M9 15V9h4a2 2 0 0 1 0 4H9"/></svg>
+          </button>
+        </div>
+        <!-- On-Foot Action Cluster (Free Fire style — Fire & Jump!) -->
+        <div class="touch-foot-actions">
+          <button class="touch-btn touch-jump" id="touch-jump" aria-label="Jump">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 11 12 6 7 11"/><line x1="12" y1="6" x2="12" y2="18"/></svg>
+            <span>JUMP</span>
+          </button>
+          <button class="touch-btn touch-fire-main" id="touch-fire" aria-label="Fire / Punch">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/><circle cx="12" cy="12" r="2.2" fill="#f87171"/></svg>
+            <span>FIRE</span>
           </button>
         </div>
         <div class="touch-pedal-row">
@@ -612,8 +639,12 @@
     if (location.protocol === 'file:') {
       const st = document.getElementById('loading-status');
       if (st) st.textContent = 'Please open via local server: http://127.0.0.1:8081/';
+    } else if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js?v=19.1').catch(() => {});
+      });
     }
   </script>
-  <script type="module" src="js/main.js?v=18.4"></script>
+  <script type="module" src="js/main.js?v=19.1"></script>
 </body>
 </html>

@@ -237,12 +237,13 @@ html, body {
 .loading-bar-fill {
   position: relative;
   height: 100%;
-  width: 12%;
+  width: 0%;
   border-radius: 999px;
   background: linear-gradient(90deg, #00a86b 0%, #19d48b 45%, #38bdf8 78%, #fbbf24 100%);
   box-shadow: 0 0 14px rgba(25, 212, 139, 0.65);
-  transition: width 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: width 0.16s linear;
   overflow: hidden;
+  will-change: width;
 }
 
 .loading-bar-fill::after {
@@ -1696,10 +1697,96 @@ kbd {
   gap: 10px;
 }
 
-.touch-sub-row, .touch-pedal-row {
+.touch-sub-row {
   display: flex;
   gap: 7px;
   justify-content: flex-end;
+}
+
+.touch-pedal-row, .touch-foot-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+/* Strict On-Foot vs Driving Mobile Control Separation (Free Fire 360° Joystick vs Driving Arrows/Pedals) */
+#hud:not(.on-foot) .touch-joystick,
+#hud:not(.on-foot) .touch-foot-actions {
+  display: none !important;
+}
+#hud.on-foot .touch-steer,
+#hud.on-foot .touch-pedal-row,
+#hud.on-foot #touch-drift,
+#hud.on-foot #touch-horn {
+  display: none !important;
+}
+
+/* 360° Virtual Analog Joystick (Free Fire / PUBG Style) */
+.touch-joystick {
+  position: relative;
+  width: 118px;
+  height: 118px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.08) 0%, rgba(5, 16, 15, 0.42) 100%);
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35), inset 0 0 18px rgba(25, 212, 139, 0.12);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.touch-joystick.active {
+  border-color: rgba(25, 212, 139, 0.72);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 0 22px rgba(25, 212, 139, 0.24);
+}
+.touch-joystick.sprinting {
+  border-color: rgba(251, 191, 36, 0.9);
+  box-shadow: 0 0 26px rgba(251, 191, 36, 0.4), inset 0 0 22px rgba(251, 191, 36, 0.25);
+}
+.touch-joy-ring {
+  position: absolute;
+  inset: 18px;
+  border-radius: 50%;
+  border: 1px dashed rgba(255, 255, 255, 0.18);
+  pointer-events: none;
+}
+.touch-joy-knob {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 32%, rgba(255, 255, 255, 0.85), rgba(25, 212, 139, 0.75));
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45), 0 0 12px rgba(25, 212, 139, 0.45);
+  pointer-events: none;
+  will-change: transform;
+}
+.touch-joystick.sprinting .touch-joy-knob {
+  background: radial-gradient(circle at 35% 32%, #ffffff, #fbbf24);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45), 0 0 16px rgba(251, 191, 36, 0.7);
+}
+
+/* On-Foot Action Buttons (Fire + Jump) */
+.touch-fire-main {
+  width: 78px !important;
+  height: 78px !important;
+  border-radius: 50% !important;
+  background: radial-gradient(circle at 35% 30%, rgba(248, 113, 113, 0.72), rgba(185, 28, 28, 0.76)) !important;
+  border: 2px solid rgba(254, 202, 202, 0.75) !important;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  box-shadow: 0 8px 24px rgba(220, 38, 38, 0.42);
+}
+.touch-jump {
+  width: 58px !important;
+  height: 58px !important;
+  border-radius: 50% !important;
+  background: rgba(14, 165, 233, 0.42) !important;
+  border: 1.5px solid rgba(125, 211, 252, 0.65) !important;
+  font-size: 9px;
+  letter-spacing: 0.05em;
 }
 
 .touch-btn {
@@ -1818,33 +1905,91 @@ kbd {
     background: linear-gradient(180deg, rgba(5, 15, 12, 0.06) 0%, rgba(5, 15, 12, 0.12) 48%, rgba(5, 15, 12, 0.9) 76%);
   }
 
-  /* Compact Mobile HUD */
-  .hud-top-left { top: 8px; left: 8px; gap: 5px; }
-  .hud-top-right { top: 8px; right: 8px; gap: 6px; }
-  .hud-top-center { top: 56px; max-width: 78vw; }
-  .hud-chip { padding: 5px 9px; font-size: 11.5px; }
-  .icon-btn { width: 32px; height: 32px; border-radius: 9px; }
-  .minimap-wrap { width: 104px; height: 104px; }
-  .hud-bottom-left { bottom: 8px; left: 8px; }
-  .hud-bottom-right { bottom: 8px; right: 8px; }
-  .bar-card { min-width: 148px; padding: 7px 9px; gap: 5px; }
-  .bar-row { grid-template-columns: 54px 1fr 30px; font-size: 10px; gap: 6px; }
-  .speedo-card { min-width: 104px; padding: 6px 10px 8px; }
-  .speedo-svg { width: 88px; height: 50px; margin-bottom: -26px; }
-  .speed-num { font-size: 26px; }
-  .hud-action-dock { bottom: 10px; padding: 4px 7px; gap: 4px; }
-  .dock-btn { padding: 5px 7px; }
-  .dock-btn kbd { display: none; }
+  /* AAA Clean Mobile HUD — Zero overlap with thumb touch controls! */
+  .hud-top-left {
+    top: max(8px, env(safe-area-inset-top, 0px));
+    left: max(10px, env(safe-area-inset-left, 0px));
+    gap: 3px;
+  }
+  .hud-balance { font-size: 18px; }
+  .hud-meta-line { font-size: 10.5px; gap: 4px; }
+  .hud-top-right {
+    top: max(8px, env(safe-area-inset-top, 0px));
+    right: max(10px, env(safe-area-inset-right, 0px));
+    gap: 5px;
+  }
+  .hud-top-center { top: 52px; max-width: 72vw; }
+  .hud-chip { padding: 4px 8px; font-size: 10.5px; }
+  .icon-btn { width: 32px; height: 32px; border-radius: 10px; }
+  .minimap-wrap { width: 88px; height: 88px; }
+
+  /* Place compact vehicle telemetry cleanly under top bar, completely clear of thumbs */
+  .hud-bottom-left {
+    top: calc(60px + env(safe-area-inset-top, 0px));
+    bottom: auto;
+    left: max(10px, env(safe-area-inset-left, 0px));
+  }
+  .hud-bottom-right {
+    top: calc(134px + env(safe-area-inset-top, 0px));
+    bottom: auto;
+    right: max(10px, env(safe-area-inset-right, 0px));
+  }
+  #hud.on-foot .hud-bottom-right {
+    display: none;
+  }
+  .bar-card { min-width: 132px; padding: 6px 8px; gap: 4px; border-radius: 12px; }
+  .bar-row { grid-template-columns: 44px 1fr 28px; font-size: 9.5px; gap: 5px; }
+  .speedo-card { min-width: 88px; padding: 4px 8px 6px; border-radius: 14px; }
+  .speedo-svg { width: 72px; height: 42px; margin-bottom: -24px; }
+  .speed-num { font-size: 22px; }
+  .speed-veh { display: none; }
+  .hud-action-dock { display: none; }
+  .weapon-card {
+    top: calc(134px + env(safe-area-inset-top, 0px));
+    bottom: auto;
+    right: max(10px, env(safe-area-inset-right, 0px));
+    padding: 5px 10px;
+    border-radius: 12px;
+  }
+  .weapon-card span { font-size: 14px; }
+  .touch-controls {
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    padding: 0 max(12px, env(safe-area-inset-left, 0px));
+  }
+  #hud.on-foot .touch-controls {
+    bottom: calc(58px + env(safe-area-inset-bottom, 0px));
+  }
+  .touch-btn {
+    width: 58px;
+    height: 58px;
+    border-radius: 18px;
+    background: rgba(6, 18, 16, 0.56);
+    border-color: rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(8px);
+  }
+  .touch-sm { width: 40px; height: 40px; border-radius: 13px; }
+  .touch-gas { width: 68px; height: 68px; }
+  .touch-brake { width: 62px; height: 62px; }
 }
 
 @media (max-width: 520px) {
-  .hud-action-dock { display: none; }
-  .minimap-wrap { width: 88px; height: 88px; }
-  .touch-controls { bottom: calc(82px + env(safe-area-inset-bottom, 0px)); padding: 0 8px; }
-  .touch-btn { width: 54px; height: 54px; }
-  .touch-sm { width: 38px; height: 38px; }
-  .touch-gas { width: 66px; height: 66px; }
-  .touch-brake { width: 60px; height: 58px; }
+  .minimap-wrap { width: 76px; height: 76px; }
+  .hud-bottom-right { top: calc(122px + env(safe-area-inset-top, 0px)); }
+  .touch-controls { bottom: calc(14px + env(safe-area-inset-bottom, 0px)); padding: 0 10px; }
+  #hud.on-foot .touch-controls { bottom: calc(54px + env(safe-area-inset-bottom, 0px)); }
+  .touch-btn { width: 52px; height: 52px; border-radius: 16px; }
+  .touch-sm { width: 38px; height: 38px; border-radius: 12px; }
+  .touch-gas { width: 62px; height: 62px; }
+  .touch-brake { width: 56px; height: 56px; }
+}
+
+/* Landscape phone optimization (short height) */
+@media (max-height: 500px) and (pointer: coarse) {
+  .minimap-wrap { width: 74px; height: 74px; }
+  .hud-bottom-left { top: calc(54px + env(safe-area-inset-top, 0px)); }
+  .hud-bottom-right { top: calc(118px + env(safe-area-inset-top, 0px)); }
+  .touch-controls { bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+  #hud.on-foot .touch-controls { bottom: calc(48px + env(safe-area-inset-bottom, 0px)); }
 }
 
 /* V13 Weapon HUD */
@@ -1933,14 +2078,16 @@ kbd {
   color: #34d399;
 }
 .wslot-act kbd { color: #fbbf24; }
-@media (max-width: 720px) {
+@media (max-width: 860px) {
   .weapon-hotbar {
-    bottom: calc(168px + env(safe-area-inset-bottom, 0px));
-    max-width: 94vw;
+    bottom: max(8px, env(safe-area-inset-bottom, 0px));
+    max-width: 96vw;
     overflow-x: auto;
-    padding: 5px 6px;
+    -webkit-overflow-scrolling: touch;
+    padding: 4px 6px;
     gap: 4px;
+    border-radius: 14px;
   }
-  .wslot { padding: 5px 7px; font-size: 10.5px; }
+  .wslot { padding: 5px 8px; font-size: 10.5px; white-space: nowrap; }
   .wslot kbd { display: none; }
 }

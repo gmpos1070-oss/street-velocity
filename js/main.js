@@ -41,10 +41,43 @@ class BanglaDriveGame {
     this.nearbyPoi = null;
     this.nearEnterable = null;
 
+    this._bootAsync();
+  }
+
+  _nextFrame() {
+    return new Promise((resolve) => requestAnimationFrame(() => resolve()));
+  }
+
+  async _yieldProgress(pct, text) {
+    this._setLoading(pct, text);
+    await this._nextFrame();
+  }
+
+  async _bootAsync() {
+    await this._yieldProgress(8, 'Initializing WebGL engine...');
     this._initRenderer();
-    this._initWorld();
+
+    await this._yieldProgress(28, 'Building Greater Dhaka roads & skyline...');
+    this.cityVisuals = buildCity(this.scene, this.city);
+
+    await this._yieldProgress(56, 'Preparing interiors, weather & vehicles...');
+    this.interiors = new InteriorManager(this.scene);
+    this.weather = new WeatherSystem(this.scene, this.renderer, this.cityVisuals);
+    this.particles = new ParticleSystem(this.scene);
+    const startVeh = VEHICLES[this.save.selectedVehicle] ? this.save.selectedVehicle : 'valkyrie';
+    this.save.selectedVehicle = startVeh;
+    const startColor = this.save.vehicleColors[startVeh] || VEHICLES[startVeh].defaultColor;
+    this.player = new PlayerVehicle(this.scene, this.city, startVeh, startColor);
+    this.character = new PlayerCharacter(this.scene, this.city);
+
+    await this._yieldProgress(78, 'Launching traffic, police & missions...');
     this._initSystems();
+
+    await this._yieldProgress(92, 'Applying graphics & controls...');
     this._applySettings();
+
+    await this._yieldProgress(100, 'Ready — Launching Street Velocity');
+    await new Promise((r) => setTimeout(r, 180));
     this._finishLoading();
 
     this.lastTime = performance.now();
@@ -66,8 +99,9 @@ class BanglaDriveGame {
       this.renderer = new THREE.WebGLRenderer({ antialias: false });
     }
     this.renderer.setSize(window.innerWidth, window.innerHeight);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    this.renderer.shadowMap.enabled = true;
+    const isCoarseMobile = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isCoarseMobile ? 1.5 : 2));
+    this.renderer.shadowMap.enabled = !isCoarseMobile;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.15;
@@ -137,6 +171,28 @@ class BanglaDriveGame {
     this.input.on('weapon5', () => this.equipWeapon('sniper'));
     this.input.on('holster', () => { this.aimMode = false; this.equipWeapon(null); });
     this.input.on('weaponCycle', () => this.equipWeapon('cycle'));
+
+    // Fullscreen toggle button (ideal for mobile & desktop immersion)
+    const fsBtn = document.getElementById('hud-btn-fullscreen');
+    if (fsBtn) {
+      fsBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().catch(() => {});
+        } else {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      });
+    }
+    // Auto-fullscreen cleanly on mobile when tapping DRIVE NOW
+    const playBtn = document.getElementById('btn-play');
+    if (playBtn && window.matchMedia && window.matchMedia('(pointer: coarse)').matches) {
+      playBtn.addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().catch(() => {});
+        }
+      });
+    }
 
     // V18 Clickable On-Foot Weapon Hotbar wiring (Desktop Click & Mobile Tap!)
     document.querySelectorAll('#weapon-hotbar .wslot[data-wep]').forEach((btn) => {
@@ -374,11 +430,8 @@ class BanglaDriveGame {
   _finishLoading() {
     this._setLoading(100, 'Ready — Launching Street Velocity');
     this.menus.updateMainStats(this.save);
-    // Instant smooth reveal (zero artificial loading delay!)
-    requestAnimationFrame(() => {
-      document.getElementById('loading-screen').classList.remove('active');
-      this.menus.show('main');
-    });
+    document.getElementById('loading-screen').classList.remove('active');
+    this.menus.show('main');
   }
 
   getActiveEntity() {

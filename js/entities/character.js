@@ -643,23 +643,27 @@ export class PlayerCharacter {
     this.sprinting = !!(controls.sprint || controls.nitro) && !this.walkingSlow;
     const maxMoveSpeed = this.walkingSlow ? 4.2 : this.sprinting ? 17.8 : 10.2;
 
-    const forwardIn = (controls.throttle ? 1 : 0) - (controls.brake ? 1 : 0);
-    const strafeIn = controls.steer;
+    const joyMag = controls.joyMag || 0;
+    const useJoy = joyMag > 0.08;
+    const forwardIn = useJoy ? controls.joyY : ((controls.throttle ? 1 : 0) - (controls.brake ? 1 : 0));
+    const strafeIn = useJoy ? controls.joyX : controls.steer;
+    const analogScale = useJoy ? Math.min(1, joyMag) : 1;
     let turnDiff = 0;
 
-    if (forwardIn !== 0 || strafeIn !== 0) {
+    if (Math.abs(forwardIn) > 0.04 || Math.abs(strafeIn) > 0.04) {
       const moveAngle = cameraYaw + Math.atan2(strafeIn, forwardIn);
       let diff = moveAngle - this.rotY;
       while (diff > Math.PI) diff -= Math.PI * 2;
       while (diff < -Math.PI) diff += Math.PI * 2;
       turnDiff = diff;
-      // Snappy athletic turn rate
-      const maxTurnSpeed = this.sprinting ? 13.5 : 15.5;
+      // Snappy Free Fire-style 360° athletic turn rate
+      const maxTurnSpeed = this.sprinting ? 14.5 : 16.5;
       this.rotY += THREE.MathUtils.clamp(diff, -maxTurnSpeed * dt, maxTurnSpeed * dt);
 
-      const accelRate = this.sprinting ? 12.5 : 13.5;
-      const targetVx = Math.sin(moveAngle) * maxMoveSpeed;
-      const targetVz = Math.cos(moveAngle) * maxMoveSpeed;
+      const targetSpeed = maxMoveSpeed * (this.sprinting ? 1 : Math.max(0.35, analogScale));
+      const accelRate = this.sprinting ? 13.0 : 14.5;
+      const targetVx = Math.sin(moveAngle) * targetSpeed;
+      const targetVz = Math.cos(moveAngle) * targetSpeed;
       this.velocity.x = THREE.MathUtils.lerp(this.velocity.x, targetVx, 1 - Math.exp(-accelRate * dt));
       this.velocity.z = THREE.MathUtils.lerp(this.velocity.z, targetVz, 1 - Math.exp(-accelRate * dt));
     } else {

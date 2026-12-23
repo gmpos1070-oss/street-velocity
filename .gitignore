@@ -6,3 +6,5 @@ android/
 ios/
 dist/
 *.log
+
+.vercel
